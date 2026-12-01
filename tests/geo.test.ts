@@ -256,3 +256,26 @@ test('cleanTrail: short trails pass through', async () => {
   const p = [{ lat: 1, lng: 1, ts: 'a' }];
   assert.deepEqual(cleanTrail(p), p);
 });
+
+test('partnerLook: nickname and emoji override the registered name', async () => {
+  const { partnerLook } = await import('../src/lib/partnerLook.ts');
+  assert.deepEqual(partnerLook(null, 'רועי'), { name: 'רועי', emoji: '❤️', isHeart: true });
+  assert.deepEqual(partnerLook({ partner_nickname: 'אבוקדו', partner_emoji: '🥑' }, 'רועי'), {
+    name: 'אבוקדו',
+    emoji: '🥑',
+    isHeart: false,
+  });
+  assert.equal(partnerLook({ partner_nickname: '  ' }, 'רועי').name, 'רועי');
+});
+
+test('pingMessage: written in the recipient words', async () => {
+  const { pingMessage } = await import('../src/lib/partnerLook.ts');
+  // She calls him "אבוקדו 🥑" (male); he marked her as female.
+  assert.deepEqual(
+    pingMessage({ partner_nickname: 'אבוקדו', partner_emoji: '🥑', partner_gender: 'm' }, { partner_gender: 'f' }, 'רועי'),
+    { title: '🥑 אבוקדו', body: 'חושב עלייך' },
+  );
+  // Nothing set: today's text.
+  assert.deepEqual(pingMessage(null, null, 'רועי'), { title: '❤️ רועי', body: 'חושב/ת עלייך' });
+  assert.equal(pingMessage({ partner_gender: 'f' }, { partner_gender: 'm' }, 'שולה').body, 'חושבת עליך');
+});
