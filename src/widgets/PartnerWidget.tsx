@@ -29,7 +29,7 @@ const PartnerWidget = (props: PartnerWidgetProps, env: WidgetEnvironment) => {
   if (lockScreen) {
     return (
       <VStack alignment="leading" spacing={1}>
-        <Text modifiers={[font({ textStyle: 'headline' }), lineLimit(1)]}>{`❤️ ${props.name || ''}`}</Text>
+        <Text modifiers={[font({ textStyle: 'headline' }), lineLimit(1)]}>{`${props.emoji || '❤️'} ${props.name || ''}`}</Text>
         <Text modifiers={[font({ size: 17, weight: 'bold' }), lineLimit(1), minimumScaleFactor(0.6)]}>
           {headline || status || ''}
         </Text>
@@ -50,7 +50,7 @@ const PartnerWidget = (props: PartnerWidgetProps, env: WidgetEnvironment) => {
       modifiers={[padding({ all: 2 }), containerBackground(card, 'widget')]}
     >
       <HStack spacing={4}>
-        <Text modifiers={[font({ size: 15 })]}>❤️</Text>
+        <Text modifiers={[font({ size: 15 })]}>{props.emoji || '❤️'}</Text>
         <Text modifiers={[font({ size: 15, weight: 'semibold' }), foregroundStyle(accent), lineLimit(1)]}>
           {props.name || ''}
         </Text>

@@ -148,7 +148,7 @@ test('widgetProps: nearby and missing data', async () => {
   });
   assert.equal(near.nearby, true);
   const empty = widgetProps({ partnerName: null, paused: true, me: null, partner: null, partnerLastSeen: null });
-  assert.deepEqual(empty, { name: '', distance: '', nearby: false, place: '', updatedAt: 0, paused: true });
+  assert.deepEqual(empty, { name: '', emoji: '❤️', distance: '', nearby: false, place: '', updatedAt: 0, paused: true });
 });
 
 test('statusLine combines preset, text and photo fallback', async () => {

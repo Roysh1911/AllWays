@@ -3,6 +3,7 @@
 import { Platform } from 'react-native';
 import PartnerWidget from '../widgets/PartnerWidget';
 import { lastStoredPoint } from './points';
+import { partnerLook } from './partnerLook';
 import { getMyProfile, getProfile, latestLocation } from './supabase';
 import { plistSafe, widgetKey, widgetProps, type PartnerWidgetProps, type WidgetInput } from './widgetProps';
 
@@ -32,8 +33,10 @@ export async function refreshWidgetFromServer(): Promise<void> {
       latestLocation(me.partner_id),
       lastStoredPoint(),
     ]);
+    const look = partnerLook(me, partner?.name ?? null);
     pushWidget({
-      partnerName: partner?.name ?? null,
+      partnerName: look.name || null,
+      partnerEmoji: look.emoji,
       paused: !!partner?.sharing_paused,
       me: mine,
       partner: loc,

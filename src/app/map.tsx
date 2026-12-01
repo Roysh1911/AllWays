@@ -5,6 +5,7 @@ import MapView, { Circle, Marker, Polyline } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, radius } from '../components/theme';
 import { statusLine, type StatusRow } from '../lib/statusFormat';
+import { partnerLook } from '../lib/partnerLook';
 import { getMyProfile, getProfile } from '../lib/supabase';
 import { RANGES, rangeStart, segments, type Range, type TrailPoint } from '../lib/trail';
 import { loadLocatedStatuses, loadTrail } from '../lib/trailQuery';
@@ -15,6 +16,7 @@ export default function RouteMap() {
   const map = useRef<MapView>(null);
   const [range, setRange] = useState<Range>('week');
   const [name, setName] = useState('');
+  const [emoji, setEmoji] = useState('❤️');
   const [trail, setTrail] = useState<TrailPoint[]>([]);
   const [statuses, setStatuses] = useState<StatusRow[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
@@ -30,7 +32,9 @@ export default function RouteMap() {
         loadTrail(me.partner_id, since),
         loadLocatedStatuses(me.partner_id, since),
       ]);
-      setName(p?.name ?? '');
+      const look = partnerLook(me, p?.name ?? null);
+      setName(look.name);
+      setEmoji(look.emoji);
       setTrail(t);
       setStatuses(s);
       setState('ready');
@@ -93,7 +97,7 @@ export default function RouteMap() {
         )}
         {last && (
           <Marker coordinate={{ latitude: last.lat, longitude: last.lng }} title={name} anchor={{ x: 0.5, y: 0.5 }}>
-            <Text style={styles.heart}>❤️</Text>
+            <Text style={styles.heart}>{emoji}</Text>
           </Marker>
         )}
       </MapView>

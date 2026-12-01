@@ -8,8 +8,10 @@
 import { distanceM, formatDistance, isNearby, type LatLng } from './geo.ts';
 
 export type PartnerWidgetProps = {
-  /** Partner's display name. Empty before pairing. */
+  /** Partner's display name (my nickname for them if set). Empty before pairing. */
   name: string;
+  /** How I see my partner, e.g. '❤️' or '🥑'. */
+  emoji: string;
   /** "4,850 ק"מ", or '' when either side has no location yet. */
   distance: string;
   /** Closer than the location error: show "ממש לידך" instead of a number. */
@@ -24,6 +26,7 @@ export type PartnerWidgetProps = {
 
 export const EMPTY_WIDGET: PartnerWidgetProps = {
   name: '',
+  emoji: '❤️',
   distance: '',
   nearby: false,
   place: '',
@@ -33,6 +36,7 @@ export const EMPTY_WIDGET: PartnerWidgetProps = {
 
 export type WidgetInput = {
   partnerName: string | null;
+  partnerEmoji?: string | null;
   paused: boolean;
   me: (LatLng & { acc?: number | null }) | null;
   partner: (LatLng & { acc?: number | null; ts: string; place: string | null }) | null;
@@ -55,6 +59,7 @@ export function widgetProps(input: WidgetInput): PartnerWidgetProps {
 
   return {
     name: input.partnerName ?? '',
+    emoji: input.partnerEmoji || '❤️',
     distance,
     nearby,
     place: partner?.place ?? '',
