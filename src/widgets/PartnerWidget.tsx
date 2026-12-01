@@ -31,7 +31,8 @@ const PartnerWidget = (props: PartnerWidgetProps, env: WidgetEnvironment) => {
   const theirs = props.poopTheirs || 0;
   const meFace = mine === theirs ? '💩' : mine > theirs ? '💩👑' : '💩😅';
   const themFace = mine === theirs ? '💩' : theirs > mine ? '💩👑' : '💩😅';
-  const showPoops = mine > 0 || theirs > 0;
+  // Always shown, even at 0 : 0 (a new day starts at midnight with both at zero).
+  const showPoops = true;
 
   const hasDistance = !!props.distance;
   const hasUpdate = !!props.updatedAt && props.updatedAt > 0;
