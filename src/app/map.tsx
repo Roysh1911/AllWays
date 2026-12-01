@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import MapView, { Marker, Polyline } from 'react-native-maps';
+import MapView, { Circle, Marker, Polyline } from 'react-native-maps';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, radius } from '../components/theme';
 import { statusLine, type StatusRow } from '../lib/statusFormat';
@@ -82,6 +82,15 @@ export default function RouteMap() {
             </View>
           </Marker>
         ))}
+        {last && (last.acc ?? 0) > 30 && (
+          // How sure we are about where she is right now.
+          <Circle
+            center={{ latitude: last.lat, longitude: last.lng }}
+            radius={last.acc as number}
+            strokeColor="rgba(217,72,95,0.5)"
+            fillColor="rgba(217,72,95,0.12)"
+          />
+        )}
         {last && (
           <Marker coordinate={{ latitude: last.lat, longitude: last.lng }} title={name} anchor={{ x: 0.5, y: 0.5 }}>
             <Text style={styles.heart}>❤️</Text>
