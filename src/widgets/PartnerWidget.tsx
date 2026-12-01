@@ -6,7 +6,7 @@ import {
   containerBackground,
   font,
   foregroundStyle,
-  frame,
+  containerRelativeFrame,
   lineLimit,
   minimumScaleFactor,
   opacity,
@@ -56,13 +56,14 @@ const PartnerWidget = (props: PartnerWidgetProps, env: WidgetEnvironment) => {
   }
 
   const photo = !!props.photo;
+  // With a photo the text needs a little inset from the photo's edge, so everything is a bit tighter.
   const body = (
     <VStack
       alignment="leading"
-      spacing={4}
+      spacing={photo ? 2 : 4}
       modifiers={
         photo
-          ? [padding({ all: 12 }), frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'topLeading' })]
+          ? [padding({ all: 8 }), containerRelativeFrame({ axes: 'both', alignment: 'topLeading' })]
           : [padding({ all: 2 }), containerBackground(card, 'widget')]
       }
     >
@@ -76,7 +77,7 @@ const PartnerWidget = (props: PartnerWidgetProps, env: WidgetEnvironment) => {
       {headline !== '' && (
         <Text
           modifiers={[
-            font({ size: props.nearby ? 22 : 28, weight: 'heavy', design: 'rounded' }),
+            font({ size: props.nearby ? (photo ? 19 : 22) : photo ? 24 : 28, weight: 'heavy', design: 'rounded' }),
             foregroundStyle(ink),
             lineLimit(1),
             minimumScaleFactor(0.5),
@@ -110,7 +111,6 @@ const PartnerWidget = (props: PartnerWidgetProps, env: WidgetEnvironment) => {
   if (!photo) return body;
 
   // Our photo behind the text, faded into the card colour so the text stays readable.
-  // 10000 instead of Infinity: layout values travel as JSON, where Infinity becomes null.
   return (
     <ZStack modifiers={[containerBackground(card, 'widget')]}>
       <Image
@@ -118,7 +118,8 @@ const PartnerWidget = (props: PartnerWidgetProps, env: WidgetEnvironment) => {
         modifiers={[
           resizable(),
           aspectRatio({ contentMode: 'fill' }),
-          frame({ maxWidth: 10000, maxHeight: 10000 }),
+          // Exactly the widget's size: a filled image must not grow the stack and push text off-screen.
+          containerRelativeFrame({ axes: 'both' }),
           clipped(),
           clipShape('roundedRectangle', 16),
           opacity(0.42),
