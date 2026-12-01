@@ -25,6 +25,8 @@ export type PartnerWidgetProps = {
   /** Today's 💩 counts (mine, theirs). */
   poopMine: number;
   poopTheirs: number;
+  /** file:// uri of our photo in the App Group folder, or '' for none. */
+  photo: string;
 };
 
 export const EMPTY_WIDGET: PartnerWidgetProps = {
@@ -37,6 +39,7 @@ export const EMPTY_WIDGET: PartnerWidgetProps = {
   paused: false,
   poopMine: 0,
   poopTheirs: 0,
+  photo: '',
 };
 
 export type WidgetInput = {
@@ -47,6 +50,7 @@ export type WidgetInput = {
   partner: (LatLng & { acc?: number | null; ts: string; place: string | null }) | null;
   partnerLastSeen: string | null;
   poops?: { mine: number; theirs: number } | null;
+  photo?: string | null;
 };
 
 export function widgetProps(input: WidgetInput): PartnerWidgetProps {
@@ -73,6 +77,7 @@ export function widgetProps(input: WidgetInput): PartnerWidgetProps {
     paused: input.paused,
     poopMine: input.poops?.mine ?? 0,
     poopTheirs: input.poops?.theirs ?? 0,
+    photo: input.photo || '',
   };
 }
 

@@ -23,6 +23,7 @@ import { sendPing } from '../lib/pings';
 import { setPausedLocal } from '../lib/points';
 import { updateMyProfile } from '../lib/supabase';
 import { versionLine } from '../lib/version';
+import { ensureWidgetPhoto } from '../lib/couplePhoto';
 import { partnerLook } from '../lib/partnerLook';
 import { pushWidget } from '../lib/widget';
 
@@ -38,6 +39,7 @@ export default function Home() {
   const heading = useHeading();
   const myPos = useMyPosition();
   const [debug, setDebug] = useState(false);
+  const [widgetPhoto, setWidgetPhoto] = useState('');
   const statuses = useStatuses(me?.id ?? null, partner?.id ?? null);
   const poops = usePoops(me?.id ?? null, partner?.id ?? null);
   const [now, setNow] = useState(() => Date.now());
@@ -70,6 +72,9 @@ export default function Home() {
   useFocusEffect(
     useCallback(() => {
       refresh();
+      ensureWidgetPhoto()
+        .then(setWidgetPhoto)
+        .catch(() => undefined);
     }, [refresh]),
   );
 
@@ -83,8 +88,9 @@ export default function Home() {
       partner: partnerLocation,
       partnerLastSeen: partner?.last_seen ?? null,
       poops: poops.counts,
+      photo: widgetPhoto,
     });
-  }, [me, partner, partnerLocation, myPos, poops.counts]);
+  }, [me, partner, partnerLocation, myPos, poops.counts, widgetPhoto]);
 
   async function ping() {
     if (!me || !partner || sending) return;

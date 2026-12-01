@@ -1,11 +1,17 @@
-import { HStack, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { HStack, Image, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
 import {
+  aspectRatio,
+  clipped,
+  clipShape,
   containerBackground,
   font,
   foregroundStyle,
+  frame,
   lineLimit,
   minimumScaleFactor,
+  opacity,
   padding,
+  resizable,
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 import { EMPTY_WIDGET, plistSafe, type PartnerWidgetProps } from '../lib/widgetProps';
@@ -49,11 +55,16 @@ const PartnerWidget = (props: PartnerWidgetProps, env: WidgetEnvironment) => {
     );
   }
 
-  return (
+  const photo = !!props.photo;
+  const body = (
     <VStack
       alignment="leading"
       spacing={4}
-      modifiers={[padding({ all: 2 }), containerBackground(card, 'widget')]}
+      modifiers={
+        photo
+          ? [padding({ all: 12 }), frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'topLeading' })]
+          : [padding({ all: 2 }), containerBackground(card, 'widget')]
+      }
     >
       <HStack spacing={4}>
         <Text modifiers={[font({ size: 15 })]}>{props.emoji || '❤️'}</Text>
@@ -94,6 +105,27 @@ const PartnerWidget = (props: PartnerWidgetProps, env: WidgetEnvironment) => {
         <Text modifiers={[font({ size: 11 }), foregroundStyle(muted), lineLimit(1)]}>{`💩 ${mine} : ${theirs}`}</Text>
       )}
     </VStack>
+  );
+
+  if (!photo) return body;
+
+  // Our photo behind the text, faded into the card colour so the text stays readable.
+  // 10000 instead of Infinity: layout values travel as JSON, where Infinity becomes null.
+  return (
+    <ZStack modifiers={[containerBackground(card, 'widget')]}>
+      <Image
+        uiImage={props.photo}
+        modifiers={[
+          resizable(),
+          aspectRatio({ contentMode: 'fill' }),
+          frame({ maxWidth: 10000, maxHeight: 10000 }),
+          clipped(),
+          clipShape('roundedRectangle', 16),
+          opacity(0.42),
+        ]}
+      />
+      {body}
+    </ZStack>
   );
 };
 

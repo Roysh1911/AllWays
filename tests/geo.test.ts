@@ -158,6 +158,7 @@ test('widgetProps: nearby and missing data', async () => {
     paused: true,
     poopMine: 0,
     poopTheirs: 0,
+    photo: '',
   });
 });
 
