@@ -73,6 +73,7 @@ export default function Home() {
   useEffect(() => {
     pushWidget({
       partnerName: partnerLook(me, partner?.name ?? null).name || null,
+      partnerEmoji: partnerLook(me, null).emoji,
       paused: !!partner?.sharing_paused,
       me: myPos,
       partner: partnerLocation,
