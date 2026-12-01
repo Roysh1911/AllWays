@@ -32,8 +32,12 @@ export async function registerForPush(): Promise<string | null> {
 }
 
 /** Returns true when Expo accepted the message (or the token is hopeless, so don't retry). */
-export async function sendPush(to: string, kind: PushKind): Promise<boolean> {
-  const m = MESSAGES[kind];
+export async function sendPush(
+  to: string,
+  kind: PushKind,
+  text?: { title: string; body: string },
+): Promise<boolean> {
+  const m = { ...MESSAGES[kind], ...(text ?? {}) };
   try {
     const res = await fetch('https://exp.host/--/api/v2/push/send', {
       method: 'POST',

@@ -11,7 +11,7 @@ const MAX_ITEMS = 5000; // ~ several weeks of points without network
 
 export type QueuePayload =
   | { kind: 'location'; row: LocationRow }
-  | { kind: 'push'; to: string; push: PushKind };
+  | { kind: 'push'; to: string; push: PushKind; title?: string; body?: string };
 
 type QueueItem = QueuePayload & { qid: string };
 
@@ -79,7 +79,8 @@ async function doFlush(): Promise<void> {
 
   const pushes = snapshot.filter((i) => i.kind === 'push') as Extract<QueueItem, { kind: 'push' }>[];
   for (const p of pushes) {
-    if (await sendPush(p.to, p.push)) done.add(p.qid);
+    const text = p.title && p.body ? { title: p.title, body: p.body } : undefined;
+    if (await sendPush(p.to, p.push, text)) done.add(p.qid);
   }
 
   if (done.size === 0) return;

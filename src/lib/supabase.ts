@@ -19,6 +19,10 @@ export type Profile = {
   sharing_paused: boolean;
   expo_push_token: string | null;
   last_seen: string | null;
+  /** How I see my partner (see partnerLook.ts). */
+  partner_nickname?: string | null;
+  partner_emoji?: string | null;
+  partner_gender?: 'm' | 'f' | null;
 };
 
 export type LocationRow = {
@@ -68,7 +72,12 @@ export async function createMyProfile(name: string): Promise<void> {
 }
 
 export async function updateMyProfile(
-  patch: Partial<Pick<Profile, 'name' | 'sharing_paused' | 'expo_push_token' | 'last_seen'>>,
+  patch: Partial<
+    Pick<
+      Profile,
+      'name' | 'sharing_paused' | 'expo_push_token' | 'last_seen' | 'partner_nickname' | 'partner_emoji' | 'partner_gender'
+    >
+  >,
 ): Promise<void> {
   const uid = await currentUserId();
   if (!uid) return;

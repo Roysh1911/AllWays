@@ -95,6 +95,16 @@ r = await as(C, `update public.profiles set name = 'hacked' where id = $1 return
 expect("C cannot rename A", !r.error ? r.rows.length === 0 : true, JSON.stringify(r));
 r = await as(A, `update public.profiles set sharing_paused = true where id = $1 returning id`, [A]);
 expect('A can pause own sharing', r.rows?.length === 1, JSON.stringify(r));
+r = await as(A, `update public.profiles set partner_nickname = 'אבוקדו', partner_emoji = '🥑', partner_gender = 'm' where id = $1 returning id`, [A]);
+expect('A sets the nickname for the partner', r.rows?.length === 1, JSON.stringify(r));
+r = await as(B, `select partner_nickname from public.profiles where id = $1`, [A]);
+expect("B reads how A calls B", r.rows?.[0]?.partner_nickname === 'אבוקדו', JSON.stringify(r));
+r = await as(C, `update public.profiles set partner_nickname = 'hacked' where id = $1 returning id`, [A]);
+expect("C cannot change A's nickname", !r.error ? r.rows.length === 0 : true, JSON.stringify(r));
+r = await as(B, `update public.profiles set partner_nickname = 'hacked' where id = $1 returning id`, [A]);
+expect("B cannot change A's nickname either", !r.error ? r.rows.length === 0 : true, JSON.stringify(r));
+r = await as(A, `update public.profiles set partner_gender = 'x' where id = $1`, [A]);
+expect('partner_gender only m/f', !!r.error, 'updated');
 
 // --- C tries to pair with A ---
 const cCode = (await as(C, `select public.create_pair_code() as c`)).rows[0].c;

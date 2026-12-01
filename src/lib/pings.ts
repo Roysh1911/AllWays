@@ -1,14 +1,20 @@
 import { startOfToday } from './format';
 import { enqueue, flushQueue } from './queue';
-import { getProfile, supabase } from './supabase';
+import { pingMessage } from './partnerLook';
+import { getMyProfile, getProfile, supabase } from './supabase';
 
 /** Send "thinking of you": a row for the counter, then a push to the partner. */
 export async function sendPing(myId: string, partnerId: string): Promise<boolean> {
   const { error } = await supabase.from('pings').insert({ from_id: myId, to_id: partnerId });
   if (error) return false;
-  const partner = await getProfile(partnerId).catch(() => null);
+  const [partner, me] = await Promise.all([
+    getProfile(partnerId).catch(() => null),
+    getMyProfile().catch(() => null),
+  ]);
   if (partner?.expo_push_token) {
-    await enqueue({ kind: 'push', to: partner.expo_push_token, push: 'ping' });
+    // In the partner's words: "🥑 אבוקדו · חושב עלייך".
+    const text = pingMessage(partner, me, me?.name ?? '');
+    await enqueue({ kind: 'push', to: partner.expo_push_token, push: 'ping', ...text });
     await flushQueue();
   }
   return true;
