@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { I18nManager, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { Compass } from '../components/Compass';
@@ -61,6 +61,13 @@ export default function Home() {
   useEffect(() => {
     partnerEmoji.current = partnerLook(me, null).emoji;
   }, [me]);
+
+  // Coming back from settings (or any screen): reload so a new nickname/emoji shows at once.
+  useFocusEffect(
+    useCallback(() => {
+      refresh();
+    }, [refresh]),
+  );
 
   // Keep the home-screen widget in step with what this screen shows.
   useEffect(() => {
