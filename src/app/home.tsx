@@ -1,9 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { I18nManager, Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { I18nManager, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { Compass } from '../components/Compass';
 import { LoveBurst, type LoveBurstHandle } from '../components/LoveBurst';
+import { PhotoBackground } from '../components/PhotoBackground';
 import { Screen } from '../components/Screen';
 import { PoopCard } from '../components/PoopCard';
 import { StatusCard } from '../components/StatusCard';
@@ -22,7 +23,6 @@ import { sendPing } from '../lib/pings';
 import { setPausedLocal } from '../lib/points';
 import { updateMyProfile } from '../lib/supabase';
 import { versionLine } from '../lib/version';
-import { getCouplePhoto } from '../lib/couplePhoto';
 import { partnerLook } from '../lib/partnerLook';
 import { pushWidget } from '../lib/widget';
 
@@ -38,7 +38,6 @@ export default function Home() {
   const heading = useHeading();
   const myPos = useMyPosition();
   const [debug, setDebug] = useState(false);
-  const [couplePhoto, setCouplePhoto] = useState<string | null>(null);
   const statuses = useStatuses(me?.id ?? null, partner?.id ?? null);
   const poops = usePoops(me?.id ?? null, partner?.id ?? null);
   const [now, setNow] = useState(() => Date.now());
@@ -71,7 +70,6 @@ export default function Home() {
   useFocusEffect(
     useCallback(() => {
       refresh();
-      getCouplePhoto().then(setCouplePhoto);
     }, [refresh]),
   );
 
@@ -110,14 +108,8 @@ export default function Home() {
   const partnerName = look.name;
 
   return (
-    <View style={styles.fill}>
-      <Screen>
-        {couplePhoto && (
-          // Our photo: a soft banner above everything else. Long-press to change it.
-          <Pressable onLongPress={() => router.push('/settings')} delayLongPress={500}>
-            <Image source={{ uri: couplePhoto }} style={styles.couple} resizeMode="cover" />
-          </Pressable>
-        )}
+    <PhotoBackground>
+      <Screen transparent>
         <View style={styles.header}>
           <Pressable onPress={() => router.push('/settings')} hitSlop={12} style={styles.gear}>
             <Text style={styles.gearText}>⚙️</Text>
@@ -185,15 +177,15 @@ export default function Home() {
 
         <StatusCard partnerName={partnerName} theirs={statuses.theirs} mine={statuses.mine} now={now} />
 
-      {me && (
-        <PoopCard
-          myId={me.id}
-          partnerName={partnerName}
-          counts={poops.counts}
-          onChange={poops.setCounts}
-          refresh={poops.refresh}
-        />
-      )}
+        {me && (
+          <PoopCard
+            myId={me.id}
+            partnerName={partnerName}
+            counts={poops.counts}
+            onChange={poops.setCounts}
+            refresh={poops.refresh}
+          />
+        )}
 
         <View style={styles.row}>
           <WeatherCard title="אצלך" at={myPos} />
@@ -224,13 +216,11 @@ export default function Home() {
         <Text style={styles.version}>{versionLine()}</Text>
       </Screen>
       <LoveBurst ref={burst} />
-    </View>
+    </PhotoBackground>
   );
 }
 
 const styles = StyleSheet.create({
-  fill: { flex: 1 },
-  couple: { width: '100%', height: 150, borderRadius: radius, opacity: 0.92 },
   header: { alignItems: 'center', gap: 4, marginTop: 8 },
   gear: { position: 'absolute', top: 0, end: 0, zIndex: 1 },
   gearText: { fontSize: 22 },

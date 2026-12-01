@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from '../components/Button';
+import { PhotoBackground } from '../components/PhotoBackground';
 import { Screen } from '../components/Screen';
 import { colors, radius } from '../components/theme';
 import { useMyPosition } from '../hooks/useMyPosition';
@@ -22,7 +23,9 @@ export default function StatusScreen() {
   const pos = useMyPosition();
 
   useEffect(() => {
-    getMyProfile().then(setMe).catch(() => undefined);
+    getMyProfile()
+      .then(setMe)
+      .catch(() => undefined);
   }, []);
 
   async function pick(source: 'camera' | 'library') {
@@ -65,60 +68,66 @@ export default function StatusScreen() {
   const ready = canPost({ text, preset, hasPhoto: !!photo });
 
   return (
-    <Screen>
-      <View style={styles.header}>
-        <Text style={styles.title}>עדכון סטטוס</Text>
-        <Pressable onPress={() => router.back()} hitSlop={12}>
-          <Text style={styles.close}>ביטול</Text>
-        </Pressable>
-      </View>
-
-      <View style={styles.chips}>
-        {PRESETS.map((p) => {
-          const on = preset === p.key;
-          return (
-            <Pressable key={p.key} onPress={() => setPreset(on ? null : p.key)} style={[styles.chip, on && styles.chipOn]}>
-              <Text style={[styles.chipText, on && styles.chipTextOn]}>{p.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
-      <TextInput
-        value={text}
-        onChangeText={setText}
-        placeholder="מה קורה? (לא חובה)"
-        placeholderTextColor={colors.muted}
-        multiline
-        maxLength={MAX_STATUS_TEXT}
-        style={styles.input}
-      />
-      <Text style={styles.counter}>
-        {text.length}/{MAX_STATUS_TEXT}
-      </Text>
-
-      {photo ? (
-        <View>
-          <Image source={{ uri: photo.uri }} style={styles.preview} />
-          <Pressable onPress={() => setPhoto(null)} style={styles.remove} hitSlop={8}>
-            <Text style={styles.removeText}>✕</Text>
+    <PhotoBackground>
+      <Screen transparent>
+        <View style={styles.header}>
+          <Text style={styles.title}>עדכון סטטוס</Text>
+          <Pressable onPress={() => router.back()} hitSlop={12}>
+            <Text style={styles.close}>ביטול</Text>
           </Pressable>
         </View>
-      ) : (
-        <View style={styles.row}>
-          <View style={styles.flex}>
-            <Button title="📷 צילום" variant="secondary" onPress={() => pick('camera')} />
-          </View>
-          <View style={styles.flex}>
-            <Button title="🖼️ מהגלריה" variant="secondary" onPress={() => pick('library')} />
-          </View>
+
+        <View style={styles.chips}>
+          {PRESETS.map((p) => {
+            const on = preset === p.key;
+            return (
+              <Pressable
+                key={p.key}
+                onPress={() => setPreset(on ? null : p.key)}
+                style={[styles.chip, on && styles.chipOn]}
+              >
+                <Text style={[styles.chipText, on && styles.chipTextOn]}>{p.label}</Text>
+              </Pressable>
+            );
+          })}
         </View>
-      )}
 
-      {error && <Text style={styles.error}>{error}</Text>}
+        <TextInput
+          value={text}
+          onChangeText={setText}
+          placeholder="מה קורה? (לא חובה)"
+          placeholderTextColor={colors.muted}
+          multiline
+          maxLength={MAX_STATUS_TEXT}
+          style={styles.input}
+        />
+        <Text style={styles.counter}>
+          {text.length}/{MAX_STATUS_TEXT}
+        </Text>
 
-      <Button title="שליחה" onPress={send} disabled={!ready || !me} busy={busy} />
-    </Screen>
+        {photo ? (
+          <View>
+            <Image source={{ uri: photo.uri }} style={styles.preview} />
+            <Pressable onPress={() => setPhoto(null)} style={styles.remove} hitSlop={8}>
+              <Text style={styles.removeText}>✕</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.row}>
+            <View style={styles.flex}>
+              <Button title="📷 צילום" variant="secondary" onPress={() => pick('camera')} />
+            </View>
+            <View style={styles.flex}>
+              <Button title="🖼️ מהגלריה" variant="secondary" onPress={() => pick('library')} />
+            </View>
+          </View>
+        )}
+
+        {error && <Text style={styles.error}>{error}</Text>}
+
+        <Button title="שליחה" onPress={send} disabled={!ready || !me} busy={busy} />
+      </Screen>
+    </PhotoBackground>
   );
 }
 

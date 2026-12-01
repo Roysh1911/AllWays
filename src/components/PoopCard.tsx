@@ -42,7 +42,6 @@ export function PoopCard({ myId, partnerName, counts, onChange, refresh }: Props
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>מרוץ הקקי של היום</Text>
       <View style={styles.row}>
         <View style={styles.side}>
           <Text style={styles.face}>{poopFace('me', counts.leader)}</Text>
@@ -77,7 +76,6 @@ export function PoopCard({ myId, partnerName, counts, onChange, refresh }: Props
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius, padding: 16, gap: 12 },
-  title: { fontSize: 14, color: colors.muted },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around' },
   side: { alignItems: 'center', gap: 2, flex: 1 },
   face: { fontSize: 34 },
