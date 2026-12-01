@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { I18nManager, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { Compass } from '../components/Compass';
 import { Screen } from '../components/Screen';
 import { StatusCard } from '../components/StatusCard';
@@ -14,7 +14,7 @@ import { useStatuses } from '../hooks/useStatuses';
 import { ensureTracking, stopTracking } from '../lib/backgroundTasks';
 import { STALE_AFTER_MS } from '../lib/config';
 import { timeAgo } from '../lib/format';
-import { bearingDeg, distanceM, formatDistance, isNearby } from '../lib/geo';
+import { bearingDeg, distanceM, formatDistance, isNearby, needleRotation, norm360 } from '../lib/geo';
 import { sendPing } from '../lib/pings';
 import { setPausedLocal } from '../lib/points';
 import { updateMyProfile } from '../lib/supabase';
@@ -28,6 +28,7 @@ export default function Home() {
   const { me, partner, partnerLocation, pings, refresh } = usePartner(onPing);
   const heading = useHeading();
   const myPos = useMyPosition();
+  const [debug, setDebug] = useState(false);
   const statuses = useStatuses(me?.id ?? null, partner?.id ?? null);
   const [now, setNow] = useState(() => Date.now());
   const [sending, setSending] = useState(false);
@@ -101,7 +102,23 @@ export default function Home() {
       </View>
 
       <View style={styles.compass}>
-        <Compass heading={heading?.degrees ?? null} bearing={bearing} stale={stale} nearby={nearby} />
+        {/* Long-press for the diagnostics panel. Forced LTR so RTL layout can never mirror the dial. */}
+        <Pressable onLongPress={() => setDebug((d) => !d)} delayLongPress={600} style={styles.ltr}>
+          <Compass heading={heading?.degrees ?? null} bearing={bearing} stale={stale} nearby={nearby} />
+        </Pressable>
+        {debug && (
+          <View style={styles.debug}>
+            <Text style={styles.debugText}>
+              {[
+                `heading ${heading ? norm360(heading.degrees).toFixed(0) : '-'}° (true ${heading?.rawTrue.toFixed(0) ?? '-'} / mag ${heading?.rawMag.toFixed(0) ?? '-'}) cal ${heading?.accuracy ?? '-'}/3`,
+                `bearing to partner ${bearing !== null ? bearing.toFixed(0) : '-'}°  needle ${bearing !== null && heading ? needleRotation(bearing, heading.degrees).toFixed(0) : '-'}°`,
+                `me ±${myPos?.acc?.toFixed(0) ?? '?'} m  ${myPos ? `${myPos.lat.toFixed(3)},${myPos.lng.toFixed(3)}` : '-'}`,
+                `partner ±${partnerLocation?.acc?.toFixed(0) ?? '?'} m  ${partnerLocation ? timeAgo(Date.parse(partnerLocation.ts), now) : '-'}`,
+                `distance ${distance !== null ? formatDistance(distance) : '-'}  rtl ${I18nManager.isRTL ? 'yes' : 'no'}`,
+              ].join('\n')}
+            </Text>
+          </View>
+        )}
         {lowAccuracy && <Text style={styles.small}>דיוק נמוך: הזז/י את הטלפון בצורת 8 כדי לכייל</Text>}
         {heading === null && <Text style={styles.small}>אין חיישן כיוון זמין. המחוג מכוון לצפון.</Text>}
       </View>
@@ -161,6 +178,9 @@ const styles = StyleSheet.create({
   small: { fontSize: 14, color: colors.muted, textAlign: 'center' },
   version: { fontSize: 11, color: colors.muted, textAlign: 'center', opacity: 0.7 },
   compass: { alignItems: 'center', gap: 8 },
+  ltr: { direction: 'ltr' },
+  debug: { backgroundColor: colors.card, borderRadius: 12, padding: 10, alignSelf: 'stretch', direction: 'ltr' },
+  debugText: { fontFamily: 'Menlo', fontSize: 11, color: colors.ink, textAlign: 'left', writingDirection: 'ltr' },
   distance: { fontSize: 32, fontWeight: '800', color: colors.ink, textAlign: 'center' },
   nearby: { alignItems: 'center', gap: 2 },
   row: { flexDirection: 'row', gap: 12 },

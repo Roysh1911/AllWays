@@ -224,3 +224,35 @@ test('widget props never contain null (UserDefaults crashes on NSNull)', async (
   );
   assert.deepEqual(plistSafe({ a: 1, b: null, c: undefined, d: NaN, e: '' } as Record<string, unknown>), { a: 1, e: '' });
 });
+
+test('cleanTrail: drops bad fixes, collapses a stay, removes spikes, keeps the newest', async () => {
+  const { cleanTrail } = await import('../src/lib/trail.ts');
+  const at = (dLatM: number, dLngM: number, acc: number | null, i: number) => ({
+    lat: 27.7 + dLatM / 111_320,
+    lng: 85.3 + dLngM / (111_320 * Math.cos((27.7 * Math.PI) / 180)),
+    acc,
+    ts: `2026-12-10T10:${String(i).padStart(2, '0')}:00Z`,
+  });
+  const pts = [
+    at(0, 0, 10, 0), // start
+    at(20, 15, 30, 1), // same place (jitter) -> collapsed
+    at(-25, 10, 40, 2), // same place -> collapsed
+    at(400, 0, 900, 3), // cell-tower guess -> dropped
+    at(0, 600, 20, 4), // walked 600 m east
+    at(500, 600, 25, 5), // spike 500 m north...
+    at(10, 610, 15, 6), // ...and straight back -> spike removed
+    at(0, 1200, 20, 7), // walked on
+    at(5, 1205, 400, 8), // newest, poor accuracy -> kept anyway
+  ];
+  const out = cleanTrail(pts);
+  assert.deepEqual(
+    out.map((p) => p.ts.slice(14, 16)),
+    ['00', '04', '06', '07', '08'],
+  );
+});
+
+test('cleanTrail: short trails pass through', async () => {
+  const { cleanTrail } = await import('../src/lib/trail.ts');
+  const p = [{ lat: 1, lng: 1, ts: 'a' }];
+  assert.deepEqual(cleanTrail(p), p);
+});
