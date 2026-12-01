@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from '../components/Button';
 import { Screen } from '../components/Screen';
 import { colors, radius } from '../components/theme';
+import { getCouplePhoto, pickCouplePhoto, removeCouplePhoto } from '../lib/couplePhoto';
 import { EMOJI_CHOICES, pingMessage } from '../lib/partnerLook';
 import { getMyProfile, getProfile, updateMyProfile, type Profile } from '../lib/supabase';
 
@@ -17,6 +18,7 @@ export default function Settings() {
   const [gender, setGender] = useState<Gender>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [photo, setPhoto] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -26,6 +28,7 @@ export default function Settings() {
       setEmoji(m?.partner_emoji ?? '❤️');
       setGender(m?.partner_gender ?? null);
       if (m?.partner_id) setPartner(await getProfile(m.partner_id).catch(() => null));
+      setPhoto(await getCouplePhoto());
     })();
   }, []);
 
@@ -40,6 +43,20 @@ export default function Settings() {
     partner,
     partnerName,
   );
+
+  async function choosePhoto() {
+    setError(null);
+    try {
+      const uri = await pickCouplePhoto();
+      if (uri) setPhoto(uri);
+    } catch (e) {
+      setError(
+        e instanceof Error && e.message === 'no-permission'
+          ? 'אין הרשאה לתמונות. אפשר לאשר בהגדרות.'
+          : 'לא הצלחתי לשמור את התמונה.',
+      );
+    }
+  }
 
   async function save() {
     setBusy(true);
@@ -119,6 +136,26 @@ export default function Settings() {
         <Text style={styles.previewBody}>{preview.body}</Text>
       </View>
 
+      <Text style={styles.label}>התמונה שלנו (רק בטלפון הזה)</Text>
+      {photo && <Image source={{ uri: photo }} style={styles.photo} resizeMode="cover" />}
+      <View style={styles.row}>
+        <View style={styles.flex}>
+          <Button title={photo ? 'החלפת תמונה' : '🖼️ בחירה מהגלריה'} variant="secondary" onPress={choosePhoto} />
+        </View>
+        {photo && (
+          <View style={styles.flex}>
+            <Button
+              title="הסרה"
+              variant="secondary"
+              onPress={async () => {
+                await removeCouplePhoto();
+                setPhoto(null);
+              }}
+            />
+          </View>
+        )}
+      </View>
+
       {error && <Text style={styles.error}>{error}</Text>}
       <Button title="שמירה" onPress={save} disabled={!me} busy={busy} />
     </Screen>
@@ -175,5 +212,6 @@ const styles = StyleSheet.create({
   previewLabel: { fontSize: 13, color: colors.muted },
   previewTitle: { fontSize: 17, fontWeight: '700', color: colors.ink },
   previewBody: { fontSize: 15, color: colors.ink },
+  photo: { width: '100%', height: 150, borderRadius: radius },
   error: { color: colors.accent, fontSize: 15, textAlign: 'center' },
 });

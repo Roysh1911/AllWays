@@ -22,6 +22,9 @@ export type PartnerWidgetProps = {
   updatedAt: number;
   /** Partner paused sharing. */
   paused: boolean;
+  /** Today's 💩 counts (mine, theirs). */
+  poopMine: number;
+  poopTheirs: number;
 };
 
 export const EMPTY_WIDGET: PartnerWidgetProps = {
@@ -32,6 +35,8 @@ export const EMPTY_WIDGET: PartnerWidgetProps = {
   place: '',
   updatedAt: 0,
   paused: false,
+  poopMine: 0,
+  poopTheirs: 0,
 };
 
 export type WidgetInput = {
@@ -41,6 +46,7 @@ export type WidgetInput = {
   me: (LatLng & { acc?: number | null }) | null;
   partner: (LatLng & { acc?: number | null; ts: string; place: string | null }) | null;
   partnerLastSeen: string | null;
+  poops?: { mine: number; theirs: number } | null;
 };
 
 export function widgetProps(input: WidgetInput): PartnerWidgetProps {
@@ -65,6 +71,8 @@ export function widgetProps(input: WidgetInput): PartnerWidgetProps {
     place: partner?.place ?? '',
     updatedAt,
     paused: input.paused,
+    poopMine: input.poops?.mine ?? 0,
+    poopTheirs: input.poops?.theirs ?? 0,
   };
 }
 

@@ -44,7 +44,7 @@ try {
 } catch {
   publicationSupported = false;
 }
-await db.exec(publicationSupported ? migration : migration.replace(/alter publication[^;]+;/i, ''));
+await db.exec(publicationSupported ? migration : migration.replace(/alter publication[^;]+;/gi, ''));
 
 let failures = 0;
 const results = [];
@@ -134,6 +134,25 @@ r = await as(C, `insert into public.pings (from_id, to_id) values ($1, $2)`, [A,
 expect('C cannot ping as A', !!r.error, 'inserted');
 r = await as(C, `select * from public.pings`);
 expect("C sees no pings", r.rows?.length === 0, JSON.stringify(r));
+
+// --- poops ---
+r = await as(A, `insert into public.poops (local_day, tz_offset_min) values ('2026-12-10', 120) returning id, user_id`);
+expect('A logs a poop', r.rows?.[0]?.user_id === A, JSON.stringify(r));
+const poopId = r.rows?.[0]?.id;
+r = await as(B, `select count(*)::int as n from public.poops where user_id = $1`, [A]);
+expect("B sees A's count", r.rows?.[0]?.n === 1, JSON.stringify(r));
+r = await as(C, `select * from public.poops`);
+expect('C sees no poops', r.rows?.length === 0, JSON.stringify(r));
+r = await as(C, `insert into public.poops (user_id, local_day, tz_offset_min) values ($1, '2026-12-10', 0)`, [A]);
+expect('C cannot log a poop for A', !!r.error, 'inserted');
+r = await as(B, `insert into public.poops (user_id, local_day, tz_offset_min) values ($1, '2026-12-10', 0)`, [A]);
+expect('B cannot log a poop for A', !!r.error, 'inserted');
+r = await as(B, `delete from public.poops where id = $1 returning id`, [poopId]);
+expect("B cannot undo A's poop", (r.rows?.length ?? 0) === 0, JSON.stringify(r));
+r = await as(A, `update public.poops set local_day = '2026-01-01' where id = $1 returning id`, [poopId]);
+expect('nobody can edit a poop', !!r.error || (r.rows?.length ?? 0) === 0, JSON.stringify(r));
+r = await as(A, `delete from public.poops where id = $1 returning id`, [poopId]);
+expect('A can undo own poop', r.rows?.length === 1, JSON.stringify(r));
 
 // --- pair_codes table is closed ---
 r = await as(C, `select * from public.pair_codes`);

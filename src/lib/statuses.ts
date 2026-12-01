@@ -77,3 +77,26 @@ export async function photoUrl(path: string): Promise<string | null> {
   urlCache.set(path, { url: data.signedUrl, until: Date.now() + 50 * 60 * 1000 });
   return data.signedUrl;
 }
+
+export type GalleryItem = StatusRow & { url: string | null };
+
+/** All status photos of both of us, newest first, with signed URLs (one batch call). */
+export async function loadGallery(limit = 300): Promise<GalleryItem[]> {
+  const { data, error } = await supabase
+    .from('statuses')
+    .select('*')
+    .not('photo_path', 'is', null)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw error;
+  const rows = (data ?? []) as StatusRow[];
+  const paths = rows.map((r) => r.photo_path as string);
+  if (!paths.length) return [];
+  const { data: signed } = await supabase.storage.from('statuses').createSignedUrls(paths, 3600);
+  const byPath = new Map((signed ?? []).map((s) => [s.path, s.signedUrl] as const));
+  return rows.map((r) => {
+    const url = byPath.get(r.photo_path as string) ?? null;
+    if (url) urlCache.set(r.photo_path as string, { url, until: Date.now() + 50 * 60 * 1000 });
+    return { ...r, url };
+  });
+}

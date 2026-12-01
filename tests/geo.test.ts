@@ -148,7 +148,17 @@ test('widgetProps: nearby and missing data', async () => {
   });
   assert.equal(near.nearby, true);
   const empty = widgetProps({ partnerName: null, paused: true, me: null, partner: null, partnerLastSeen: null });
-  assert.deepEqual(empty, { name: '', emoji: '❤️', distance: '', nearby: false, place: '', updatedAt: 0, paused: true });
+  assert.deepEqual(empty, {
+    name: '',
+    emoji: '❤️',
+    distance: '',
+    nearby: false,
+    place: '',
+    updatedAt: 0,
+    paused: true,
+    poopMine: 0,
+    poopTheirs: 0,
+  });
 });
 
 test('statusLine combines preset, text and photo fallback', async () => {
@@ -278,4 +288,29 @@ test('pingMessage: written in the recipient words', async () => {
   // Nothing set: today's text.
   assert.deepEqual(pingMessage(null, null, 'רועי'), { title: '❤️ רועי', body: 'חושב/ת עלייך' });
   assert.equal(pingMessage({ partner_gender: 'f' }, { partner_gender: 'm' }, 'שולה').body, 'חושבת עליך');
+});
+
+test('poopCounts: each side counts their own calendar day', async () => {
+  const { poopCounts, dayAt } = await import('../src/lib/poopFormat.ts');
+  const now = Date.UTC(2026, 11, 10, 21, 30); // 23:30 in Israel (+120), 03:15 next day in Nepal (+345)
+  assert.equal(dayAt(now, 120), '2026-12-10');
+  assert.equal(dayAt(now, 345), '2026-12-11');
+  const rows = [
+    { user_id: 'me', local_day: '2026-12-10', tz_offset_min: 120, created_at: '2026-12-10T08:00:00Z' },
+    { user_id: 'me', local_day: '2026-12-10', tz_offset_min: 120, created_at: '2026-12-10T15:00:00Z' },
+    { user_id: 'me', local_day: '2026-12-09', tz_offset_min: 120, created_at: '2026-12-09T15:00:00Z' },
+    // Partner in Nepal: two yesterday (their 10th), one just now (their 11th).
+    { user_id: 'her', local_day: '2026-12-10', tz_offset_min: 345, created_at: '2026-12-10T03:00:00Z' },
+    { user_id: 'her', local_day: '2026-12-10', tz_offset_min: 345, created_at: '2026-12-10T09:00:00Z' },
+    { user_id: 'her', local_day: '2026-12-11', tz_offset_min: 345, created_at: '2026-12-10T21:20:00Z' },
+  ];
+  assert.deepEqual(poopCounts(rows, 'me', 'her', now, 120), { mine: 2, theirs: 1, leader: 'me' });
+  assert.deepEqual(poopCounts([], 'me', 'her', now, 120), { mine: 0, theirs: 0, leader: 'tie' });
+});
+
+test('poopFace', async () => {
+  const { poopFace } = await import('../src/lib/poopFormat.ts');
+  assert.equal(poopFace('me', 'me'), '💩👑');
+  assert.equal(poopFace('partner', 'me'), '💩😅');
+  assert.equal(poopFace('me', 'tie'), '💩');
 });
