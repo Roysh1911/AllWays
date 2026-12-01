@@ -31,7 +31,12 @@ export function StatusCard({ partnerName, theirs, mine, now }: Props) {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.title}>הסטטוס של {partnerName}</Text>
+      <View style={styles.titleRow}>
+        <Text style={styles.title}>הסטטוס של {partnerName}</Text>
+        <Pressable onPress={() => router.push('/gallery')} hitSlop={10}>
+          <Text style={styles.link}>📷 גלריה ›</Text>
+        </Pressable>
+      </View>
       {theirs ? (
         <View style={styles.row}>
           {url && (
@@ -68,6 +73,7 @@ export function StatusCard({ partnerName, theirs, mine, now }: Props) {
 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.card, borderRadius: radius, padding: 16, gap: 10 },
+  titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { fontSize: 14, color: colors.muted },
   row: { flexDirection: 'row', gap: 12, alignItems: 'center' },
   thumb: { width: 72, height: 72, borderRadius: 12, backgroundColor: colors.line },

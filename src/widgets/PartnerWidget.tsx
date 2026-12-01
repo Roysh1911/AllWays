@@ -20,6 +20,12 @@ const PartnerWidget = (props: PartnerWidgetProps, env: WidgetEnvironment) => {
   const muted = '#8C847C';
   const card = '#FBF7F2';
   const lockScreen = env.widgetFamily === 'accessoryRectangular';
+  const medium = env.widgetFamily === 'systemMedium';
+  const mine = props.poopMine || 0;
+  const theirs = props.poopTheirs || 0;
+  const meFace = mine === theirs ? '💩' : mine > theirs ? '💩👑' : '💩😅';
+  const themFace = mine === theirs ? '💩' : theirs > mine ? '💩👑' : '💩😅';
+  const showPoops = mine > 0 || theirs > 0;
 
   const hasDistance = !!props.distance;
   const hasUpdate = !!props.updatedAt && props.updatedAt > 0;
@@ -76,6 +82,16 @@ const PartnerWidget = (props: PartnerWidgetProps, env: WidgetEnvironment) => {
           <Text>{'עודכן לפני '}</Text>
           <Text date={new Date(props.updatedAt)} dateStyle="relative" />
         </Text>
+      )}
+      {showPoops && medium && (
+        <HStack spacing={10}>
+          <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle(ink)]}>{`${meFace} ${mine}`}</Text>
+          <Text modifiers={[font({ size: 13 }), foregroundStyle(muted)]}>:</Text>
+          <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle(ink)]}>{`${themFace} ${theirs}`}</Text>
+        </HStack>
+      )}
+      {showPoops && !medium && (
+        <Text modifiers={[font({ size: 11 }), foregroundStyle(muted), lineLimit(1)]}>{`💩 ${mine} : ${theirs}`}</Text>
       )}
     </VStack>
   );
