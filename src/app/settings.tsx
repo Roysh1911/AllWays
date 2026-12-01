@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Button } from '../components/Button';
+import { PhotoBackground } from '../components/PhotoBackground';
 import { Screen } from '../components/Screen';
 import { colors, radius } from '../components/theme';
 import { getCouplePhoto, pickCouplePhoto, removeCouplePhoto } from '../lib/couplePhoto';
@@ -76,89 +77,91 @@ export default function Settings() {
   }
 
   return (
-    <Screen>
-      <View style={styles.header}>
-        <Text style={styles.title}>איך אני רואה את {partnerName}</Text>
-        <Pressable onPress={() => router.back()} hitSlop={12}>
-          <Text style={styles.close}>ביטול</Text>
-        </Pressable>
-      </View>
-
-      <Text style={styles.label}>כינוי</Text>
-      <TextInput
-        value={nickname}
-        onChangeText={setNickname}
-        placeholder={partnerName}
-        placeholderTextColor={colors.muted}
-        maxLength={30}
-        style={styles.input}
-      />
-
-      <Text style={styles.label}>האימוג׳י במצפן ובהתראות</Text>
-      <View style={styles.chips}>
-        {EMOJI_CHOICES.map((e) => (
-          <Pressable key={e} onPress={() => setEmoji(e)} style={[styles.chip, emoji === e && styles.chipOn]}>
-            <Text style={styles.chipEmoji}>{e}</Text>
+    <PhotoBackground>
+      <Screen transparent>
+        <View style={styles.header}>
+          <Text style={styles.title}>איך אני רואה את {partnerName}</Text>
+          <Pressable onPress={() => router.back()} hitSlop={12}>
+            <Text style={styles.close}>ביטול</Text>
           </Pressable>
-        ))}
-      </View>
-      <TextInput
-        value={EMOJI_CHOICES.includes(emoji) ? '' : emoji}
-        onChangeText={(t) => setEmoji(t || '❤️')}
-        placeholder="או אימוג׳י אחר"
-        placeholderTextColor={colors.muted}
-        maxLength={16}
-        style={styles.input}
-      />
-
-      <Text style={styles.label}>{partnerName} הוא/היא</Text>
-      <View style={styles.row}>
-        {(
-          [
-            ['m', 'הוא'],
-            ['f', 'היא'],
-            [null, 'לא משנה'],
-          ] as [Gender, string][]
-        ).map(([g, label]) => (
-          <Pressable
-            key={label}
-            onPress={() => setGender(g)}
-            style={[styles.chip, styles.flex, gender === g && styles.chipOn]}
-          >
-            <Text style={[styles.chipText, gender === g && styles.chipTextOn]}>{label}</Text>
-          </Pressable>
-        ))}
-      </View>
-
-      <View style={styles.preview}>
-        <Text style={styles.previewLabel}>כך תיראה ההתראה כש{partnerName} חושב/ת עלייך:</Text>
-        <Text style={styles.previewTitle}>{preview.title}</Text>
-        <Text style={styles.previewBody}>{preview.body}</Text>
-      </View>
-
-      <Text style={styles.label}>התמונה שלנו (רק בטלפון הזה)</Text>
-      {photo && <Image source={{ uri: photo }} style={styles.photo} resizeMode="cover" />}
-      <View style={styles.row}>
-        <View style={styles.flex}>
-          <Button title={photo ? 'החלפת תמונה' : '🖼️ בחירה מהגלריה'} variant="secondary" onPress={choosePhoto} />
         </View>
-        {photo && (
-          <View style={styles.flex}>
-            <Button
-              title="הסרה"
-              variant="secondary"
-              onPress={async () => {
-                await removeCouplePhoto();
-                setPhoto(null);
-              }}
-            />
-          </View>
-        )}
-      </View>
 
-      {error && <Text style={styles.error}>{error}</Text>}
-      <Button title="שמירה" onPress={save} disabled={!me} busy={busy} />
-    </Screen>
+        <Text style={styles.label}>כינוי</Text>
+        <TextInput
+          value={nickname}
+          onChangeText={setNickname}
+          placeholder={partnerName}
+          placeholderTextColor={colors.muted}
+          maxLength={30}
+          style={styles.input}
+        />
+
+        <Text style={styles.label}>האימוג׳י במצפן ובהתראות</Text>
+        <View style={styles.chips}>
+          {EMOJI_CHOICES.map((e) => (
+            <Pressable key={e} onPress={() => setEmoji(e)} style={[styles.chip, emoji === e && styles.chipOn]}>
+              <Text style={styles.chipEmoji}>{e}</Text>
+            </Pressable>
+          ))}
+        </View>
+        <TextInput
+          value={EMOJI_CHOICES.includes(emoji) ? '' : emoji}
+          onChangeText={(t) => setEmoji(t || '❤️')}
+          placeholder="או אימוג׳י אחר"
+          placeholderTextColor={colors.muted}
+          maxLength={16}
+          style={styles.input}
+        />
+
+        <Text style={styles.label}>{partnerName} הוא/היא</Text>
+        <View style={styles.row}>
+          {(
+            [
+              ['m', 'הוא'],
+              ['f', 'היא'],
+              [null, 'לא משנה'],
+            ] as [Gender, string][]
+          ).map(([g, label]) => (
+            <Pressable
+              key={label}
+              onPress={() => setGender(g)}
+              style={[styles.chip, styles.flex, gender === g && styles.chipOn]}
+            >
+              <Text style={[styles.chipText, gender === g && styles.chipTextOn]}>{label}</Text>
+            </Pressable>
+          ))}
+        </View>
+
+        <View style={styles.preview}>
+          <Text style={styles.previewLabel}>כך תיראה ההתראה כש{partnerName} חושב/ת עלייך:</Text>
+          <Text style={styles.previewTitle}>{preview.title}</Text>
+          <Text style={styles.previewBody}>{preview.body}</Text>
+        </View>
+
+        <Text style={styles.label}>התמונה שלנו: רקע האפליקציה (רק בטלפון הזה)</Text>
+        {photo && <Image source={{ uri: photo }} style={styles.photo} resizeMode="cover" />}
+        <View style={styles.row}>
+          <View style={styles.flex}>
+            <Button title={photo ? 'החלפת תמונה' : '🖼️ בחירה מהגלריה'} variant="secondary" onPress={choosePhoto} />
+          </View>
+          {photo && (
+            <View style={styles.flex}>
+              <Button
+                title="הסרה"
+                variant="secondary"
+                onPress={async () => {
+                  await removeCouplePhoto();
+                  setPhoto(null);
+                }}
+              />
+            </View>
+          )}
+        </View>
+
+        {error && <Text style={styles.error}>{error}</Text>}
+        <Button title="שמירה" onPress={save} disabled={!me} busy={busy} />
+      </Screen>
+    </PhotoBackground>
   );
 }
 
