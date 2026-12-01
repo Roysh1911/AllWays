@@ -3,6 +3,7 @@
 import { Platform } from 'react-native';
 import PartnerWidget from '../widgets/PartnerWidget';
 import { lastStoredPoint } from './points';
+import { getWidgetPhoto } from './couplePhoto';
 import { partnerLook } from './partnerLook';
 import { fetchPoopCounts } from './poops';
 import { getMyProfile, getProfile, latestLocation } from './supabase';
@@ -29,11 +30,12 @@ export async function refreshWidgetFromServer(): Promise<void> {
   try {
     const me = await getMyProfile();
     if (!me?.partner_id) return;
-    const [partner, loc, mine, poops] = await Promise.all([
+    const [partner, loc, mine, poops, photo] = await Promise.all([
       getProfile(me.partner_id),
       latestLocation(me.partner_id),
       lastStoredPoint(),
       fetchPoopCounts(me.id, me.partner_id).catch(() => null),
+      getWidgetPhoto().catch(() => ''),
     ]);
     const look = partnerLook(me, partner?.name ?? null);
     pushWidget({
@@ -44,6 +46,7 @@ export async function refreshWidgetFromServer(): Promise<void> {
       partner: loc,
       partnerLastSeen: partner?.last_seen ?? null,
       poops,
+      photo,
     });
   } catch {
     // offline in the background: keep what the widget already shows
